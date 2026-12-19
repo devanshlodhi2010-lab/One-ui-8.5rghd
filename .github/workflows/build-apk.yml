@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install Java
@@ -27,22 +27,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: 'latest'
-          accept-android-sdk-licenses: true
+
+      - name: Accept SDK licenses
+        run: yes | sdkmanager --licenses
 
       - name: Install Android packages
         run: |
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          yes | sdkmanager --licenses
 
       - name: Extract project
-        run: unzip OneUI85InspiredLauncher-project.zip -d project
+        run: unzip -o OneUI85InspiredLauncher-project.zip -d project
 
-      - name: Find project
-        run: find project -name gradlew -o -name build.gradle -o -name build.gradle.kts
+      - name: Locate project
+        run: find project -maxdepth 4 -type f
 
       - name: Build APK
         run: |
