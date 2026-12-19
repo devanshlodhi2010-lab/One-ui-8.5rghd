@@ -16,32 +16,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Accept SDK licenses
-        run: yes | sdkmanager --licenses
-
-      - name: Install Android packages
+      - name: Install SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
 
-      - name: Extract project
-        run: unzip -o OneUI85InspiredLauncher-project.zip -d project
+      - name: Extract launcher project
+        run: |
+          unzip -o OneUI85InspiredLauncher-project.zip -d project
 
-      - name: Locate project
-        run: find project -maxdepth 4 -type f
+      - name: Find project files
+        run: |
+          find project -maxdepth 5 -type f
 
       - name: Build APK
         run: |
